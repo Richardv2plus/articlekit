@@ -1,0 +1,68 @@
+{
+ "source": {
+  "path": "xunqin/cast/young_a.png",
+  "px": 471
+ },
+ "s12_orig": {
+  "px": 68,
+  "sim": 0.074
+ },
+ "s12_mine": {
+  "px": 67,
+  "sim": 0.786
+ },
+ "s12_shipped": {
+  "px": 66,
+  "sim": 0.292
+ },
+ "s05_orig": {
+  "px": 24,
+  "sim": -0.105
+ },
+ "s05_mine": {
+  "px": 24,
+  "sim": -0.035
+ },
+ "s05_shipped": {
+  "px": 24,
+  "sim": -0.029
+ },
+ "s12_mine_vs_orig": 0.228,
+ "curve": [
+  {
+   "face_px": 68,
+   "sim": 0.777,
+   "out_px": 67
+  },
+  {
+   "face_px": 56,
+   "sim": 0.752,
+   "out_px": 55
+  },
+  {
+   "face_px": 44,
+   "sim": 0.728,
+   "out_px": 43
+  },
+  {
+   "face_px": 36,
+   "sim": 0.719,
+   "out_px": 35
+  },
+  {
+   "face_px": 30,
+   "sim": 0.654,
+   "out_px": 29
+  },
+  {
+   "face_px": 26,
+   "sim": 0.628,
+   "out_px": 25
+  },
+  {
+   "face_px": 22,
+   "sim": 0.573,
+   "out_px": 21
+  }
+ ]
+}

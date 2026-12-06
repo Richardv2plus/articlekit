@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "articlekit"
+version = "0.1.0"
+description = "中文技术文章工具链：AI 味检测、Markdown 转 Word、统一图表风格、交付前自查"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "articlekit contributors" }]
+keywords = ["chinese", "technical-writing", "docx", "lint", "charts"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Natural Language :: Chinese (Simplified)",
+]
+dependencies = ["pillow>=9.0"]
+
+[project.optional-dependencies]
+docx = ["python-docx>=1.0"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+articlekit = "articlekit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+articlekit = ["templates/*.md", "templates/*.json"]
