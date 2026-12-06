@@ -1,57 +1,59 @@
-# Word 排版口径
+# Word layout contract
 
-`articlekit docx` 固化了这套参数，改之前先想清楚为什么。
+`articlekit docx` hard-codes the values below. Understand why before changing them.
 
-## 页面
+## Page
 
-| 项 | 值 |
+| Item | Value |
 |---|---|
-| 纸张 | A4，210 × 297 mm |
-| 页边距 | 上下 22 mm，左右 20 mm |
-| 正文宽 | 170 mm |
-| 图片宽 | 160 mm（留 10 mm 呼吸） |
-| 页脚 | 居中页码 |
+| Paper | A4, 210 × 297 mm |
+| Margins | 22 mm top and bottom, 20 mm left and right |
+| Text width | 170 mm |
+| Image width | 160 mm (10 mm of breathing room) |
+| Footer | centred page number |
 
-## 字体
+## Fonts
 
-| 用途 | 字体 | 字号 |
+| Role | Font | Size |
 |---|---|---|
-| 正文 | 微软雅黑 | 11 pt |
-| H1 | 微软雅黑 加粗 | 18 pt |
-| H2 | 微软雅黑 加粗 | 15 pt |
-| H3 | 微软雅黑 加粗 | 13 pt |
-| 代码 | Consolas | 9 pt |
-| 图注 | 微软雅黑 | 9 pt，色 777777 |
-| 表格 | 微软雅黑 | 10 pt |
+| Body | Microsoft YaHei | 11 pt |
+| H1 | Microsoft YaHei bold | 18 pt |
+| H2 | Microsoft YaHei bold | 15 pt |
+| H3 | Microsoft YaHei bold | 13 pt |
+| Code | Consolas | 9 pt |
+| Caption | Microsoft YaHei | 9 pt, colour 777777 |
+| Table | Microsoft YaHei | 10 pt |
 
-中文字体必须同时设置 `w:eastAsia`，否则 Word 打开会退回宋体。`docxbuild._set_cjk()` 做的就是这件事。
+A CJK font must be set on `w:eastAsia` as well, otherwise Word falls back to SimSun. That is what `docxbuild._set_cjk()` does.
 
-## 间距
+For English-only output, change `BODY_FONT` to a font you actually have installed; the layout values stay the same.
 
-- 正文 1.5 倍行距，段后 6 pt
-- 标题段前 14 pt（H1/H2）/ 10 pt（H3），段后 6 pt
-- 代码块单倍行距，左缩进 4 mm，浅灰底 F4F4F4
-- 表格前后各留一点空
+## Spacing
 
-## 图
+- Body 1.5 line spacing, 6 pt after
+- Headings 14 pt before (H1/H2), 10 pt before (H3), 6 pt after
+- Code blocks single spacing, 4 mm left indent, background F4F4F4
+- Tables get a small gap before and after
 
-- 居中，宽 160 mm
-- 图下方紧跟灰色图注（9 pt）
-- 图注取 Markdown 的 alt 文本
-- 图片文件缺失时插入红色 `[缺图] 路径`，不静默跳过
+## Images
 
-## 表格
+- Centred, 160 mm wide
+- Grey 9 pt caption directly below
+- Caption text comes from the Markdown alt text
+- A missing file inserts a red `[missing image] path` instead of silently skipping
 
-- `Table Grid` 样式
-- 表头加粗，浅灰底 EFEFEF
-- 数字列建议右对齐（当前版本统一左对齐，需要时自己在 Word 里调）
+## Tables
 
-## 代码块
+- `Table Grid` style
+- Bold header on light grey EFEFEF
+- Numeric columns are left-aligned for now; right-align them in Word if you need to
 
-围栏代码块整块进一个段落，字体 Consolas，行距单倍。长命令不要加行号，读者要复制。
+## Code blocks
 
-## 已知限制
+A fenced block becomes one paragraph in Consolas at single spacing. Never add line numbers: readers copy these commands.
 
-- 没有实现自动目录和页码交叉引用
-- 表格不支持合并单元格
-- 图片只按宽度缩放，竖图会很高，用 `lint` 提前发现
+## Known limits
+
+- No table of contents and no cross-references
+- No merged cells in tables
+- Images scale by width only, so portrait figures get very tall; `lint` warns about this

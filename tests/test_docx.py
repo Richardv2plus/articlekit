@@ -87,7 +87,7 @@ class TestDocx(unittest.TestCase):
         out = os.path.join(self.tmp, "b.docx")
         from_markdown(md, out)
         doc = Document(out)
-        self.assertTrue(any("缺图" in p.text for p in doc.paragraphs))
+        self.assertTrue(any("missing image" in p.text for p in doc.paragraphs))
 
 
 if __name__ == "__main__":

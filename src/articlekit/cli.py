@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""命令行入口：articlekit <command>"""
+"""Command line entry point: articlekit <command>"""
 from __future__ import annotations
 
 import argparse
@@ -60,7 +60,7 @@ def cmd_init(args) -> int:
     os.makedirs(os.path.join(args.dir, "img"), exist_ok=True)
     dst = os.path.join(args.dir, "article.md")
     if os.path.exists(dst) and not args.force:
-        print("已存在 %s，加 --force 覆盖" % dst)
+        print("%s exists, use --force to overwrite" % dst)
         return 1
     shutil.copyfile(tpl, dst)
     print(dst)
@@ -70,49 +70,49 @@ def cmd_init(args) -> int:
 def cmd_figdemo(args) -> int:
     from .figures import BLUE, GREEN, RED, Canvas
 
-    c = Canvas(1600, 900, "图表风格演示", "折线 / 散点 / 阈值线 / 数值标注")
-    ax = c.axes((0, 100), (0.4, 0.9), xlabel="横轴", ylabel="纵轴")
+    c = Canvas(1600, 900, "Figure style demo", "line / scatter / threshold / value labels")
+    ax = c.axes((0, 100), (0.4, 0.9), xlabel="x axis", ylabel="y axis")
     ax.gridlines([0, 25, 50, 75, 100], [0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
-    ax.hline(0.8, color=RED, label="合格线 0.8")
+    ax.hline(0.8, color=RED, label="pass line 0.8")
     ax.ticks([0, 25, 50, 75, 100], [0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
     pts = [(0, 0.45), (25, 0.58), (50, 0.66), (75, 0.72), (100, 0.79)]
     ax.line(pts, color=BLUE, label_points=True)
     ax.scatter([(20, 0.80), (60, 0.62)], color=GREEN, names=["A", "B"])
-    c.note("散点是单条产物，折线是把目标缩到不同尺寸后的均值")
+    c.note("dots are single runs, the line is the mean across target sizes")
     print(c.save(args.out))
     return 0
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="articlekit", description="中文技术文章工具链")
+    ap = argparse.ArgumentParser(prog="articlekit", description="Toolchain for Chinese technical articles")
     ap.add_argument("--version", action="version", version="articlekit " + __version__)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p = sub.add_parser("tone", help="AI 味检测（只检测不改写）")
+    p = sub.add_parser("tone", help="AI-tone report (detect only)")
     p.add_argument("path")
     p.add_argument("--json", action="store_true")
     p.add_argument("--max-hits", type=int, default=4)
     p.set_defaults(func=cmd_tone)
 
-    p = sub.add_parser("lint", help="交付前自查")
+    p = sub.add_parser("lint", help="pre-publish lint")
     p.add_argument("path")
-    p.add_argument("--evidence", help="证据 JSON，逐个数字核对是否写进正文")
+    p.add_argument("--evidence", help="evidence JSON: check every number appears in the text")
     p.add_argument("--image-width", type=float, default=160.0)
     p.set_defaults(func=cmd_lint)
 
-    p = sub.add_parser("docx", help="Markdown 转 Word")
+    p = sub.add_parser("docx", help="Markdown to Word")
     p.add_argument("md")
     p.add_argument("out")
     p.add_argument("--image-width", type=float, default=160.0)
     p.add_argument("--no-page-numbers", action="store_true")
     p.set_defaults(func=cmd_docx)
 
-    p = sub.add_parser("init", help="建一个文章目录")
+    p = sub.add_parser("init", help="create an article directory")
     p.add_argument("dir")
     p.add_argument("--force", action="store_true")
     p.set_defaults(func=cmd_init)
 
-    p = sub.add_parser("figdemo", help="出风格演示图，验证字体和依赖")
+    p = sub.add_parser("figdemo", help="render a style demo to verify fonts and deps")
     p.add_argument("out")
     p.set_defaults(func=cmd_figdemo)
 

@@ -28,7 +28,7 @@ class TestCli(unittest.TestCase):
     def test_tone_text_output(self):
         code, out = self.run_cli("tone", self.md)
         self.assertEqual(code, 0)
-        self.assertIn("破折号", out)
+        self.assertIn("em dash", out)
 
     def test_tone_json(self):
         code, out = self.run_cli("tone", self.md, "--json")
@@ -38,7 +38,7 @@ class TestCli(unittest.TestCase):
     def test_lint_returns_nonzero_on_error(self):
         code, out = self.run_cli("lint", self.md)
         self.assertEqual(code, 1)
-        self.assertIn("破折号", out)
+        self.assertIn("em dash", out)
 
     def test_figdemo_writes_file(self):
         out_png = os.path.join(self.tmp, "demo.png")

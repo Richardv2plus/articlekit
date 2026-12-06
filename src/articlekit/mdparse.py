@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Markdown 子集解析：中文技术文章常用的那几种块。
+"""A Markdown subset: the block types Chinese technical articles actually use.
 
-支持：标题、段落（含 **粗体** 与 `行内代码`）、图片（alt 作为图注）、
-表格、无序列表、有序列表、围栏代码块、整行斜体图注。
+Supports headings, paragraphs (with **bold** and `inline code`), images
+(alt text becomes the caption), tables, bullet and numbered lists, fenced
+code blocks, and a whole line in italics as a caption.
 """
 from __future__ import annotations
 
@@ -29,7 +30,7 @@ class Block:
 
 
 def inline(text: str) -> list[dict]:
-    """把 **bold** 和 `code` 拆成 run。"""
+    """Split **bold** and `code` into runs."""
     parts = re.split(r"(\*\*[^*]+\*\*|`[^`]+`)", text)
     runs: list[dict] = []
     for p in parts:
@@ -131,7 +132,7 @@ def images(blocks: list[Block]) -> list[Block]:
 
 
 def plain(text: str) -> str:
-    """去掉 markdown 记号，用于统计与自查。"""
+    """Strip markdown markers for counting and linting."""
     t = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", text)
     t = re.sub(r"`{1,3}[^`]*`{1,3}", "", t)
     t = re.sub(r"\*\*([^*]+)\*\*", r"\1", t)

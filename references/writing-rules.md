@@ -1,66 +1,66 @@
-# 写作纪律
+# Writing rules
 
-从 4 篇技术文章的返工记录里提炼出来的，违反任何一条都会让读者觉得"这人没真做过"。
+Distilled from the rework history of four technical articles. Break any one of these and the reader stops believing you did the work.
 
-## 1 先取素材，再动笔
+## 1 Gather the material before writing
 
-写之前必须做过的三件事：
+Three things must already be true:
 
-- 读过程记录（参数表、日志、错误原文）
-- 跑过验证（数字是自己量的，不是从记录里抄的）
-- 知道哪些尝试失败了，为什么失败
+- You read the process record (parameter tables, logs, verbatim errors)
+- You re-ran the check yourself, so the numbers are measured, not copied
+- You know which attempts failed and why
 
-没跑过的过程不写。凭印象补的细节，读者一眼能看出来。
+Never describe a run you did not do. Readers spot reconstructed detail immediately.
 
-## 2 数字照抄
+## 2 Copy numbers verbatim
 
-- 不四舍五入，不凑整。0.777 就写 0.777，不写"接近 0.8"。
-- 路径、参数、报错原文照抄，不改写成人话。
-- 单位跟原值一起给。`strength 0.99 → 1.0 亮度从 161.4 掉到 146.7`，不要写成"亮度明显下降"。
+- No rounding, no tidying. Write 0.777, not "close to 0.8".
+- Paths, parameters and error text are quoted, not paraphrased.
+- Always attach the unit. `strength 0.99 → 1.0 dropped brightness from 161.4 to 146.7`, never "brightness dropped noticeably".
 
-`articlekit lint --evidence numbers.json` 做的就是这个检查：证据文件里每个数字都必须能在正文找到原样写法。
+`articlekit lint --evidence numbers.json` enforces this: every number in the evidence file must appear in the text in the same form.
 
-## 3 失败的实验照样写
+## 3 Failed experiments stay in
 
-四类失败各占一节，比"我们成功解决了问题"有信息量得多。
+Four kinds of failure, one section each, is worth far more than "we solved it".
 
-写失败要写清三件事：现象（可量的）、参数（当时的）、归因（哪一步错了）。归因不确定就说不确定，别硬编因果。
+A failure needs three things: the symptom (measurable), the parameters (as they were), and the cause (which step broke). If the cause is unclear, say so instead of inventing causality.
 
-## 4 段落以事实、动作或数字开头
+## 4 Start paragraphs with a fact, an action, or a number
 
-| 别这样写 | 这样写 |
+| Do not write | Write |
 |---|---|
-| 在这个 AI 快速发展的时代 | 11 月 20 日 07:55，我跑了 19 条 |
-| 众所周知，换脸效果取决于分辨率 | 24px 那条，三个版本余弦都是负的 |
-| 值得注意的是，模型对参数敏感 | strength 差 0.01，亮度差 14.7 |
+| In today's fast-moving AI era | At 07:55 on 20 November I ran 19 clips |
+| Everyone knows face swap quality depends on resolution | The 24px clip scored negative on all three versions |
+| It is worth noting that the model is sensitive to parameters | 0.01 of strength moved brightness by 14.7 |
 
-概念开头的段落读起来像论文摘要，事实开头才像工作记录。
+A paragraph that opens with a concept reads like an abstract. A paragraph that opens with a fact reads like a work log.
 
-## 5 结构服从内容
+## 5 Structure follows the content
 
-- 有实验就按实验走，一档一档报数
-- 有排错就按时间线走，写清第几步发现了什么
-- 不要套"背景-问题-方案-总结"。真做过的事不需要那个壳
+- Experiments run in order, one setting at a time
+- Debugging runs as a timeline: at step N I found X
+- Do not force "background, problem, solution, summary". Real work does not need that shell
 
-小标题用序号（一、二、三）是正常的，实测人类比 AI 更爱用。
+Numbered section headings (1, 2, 3) are fine; measured human writing uses them more than models do.
 
-## 6 禁止清单
+## 6 Banned list
 
-- 破折号：中文技术文章里一律换掉
-- 分号：拆成两句
-- 四项顿号并列：能概括就概括
-- "首先/其次/最后"三连
-- "不是 A，而是 B"翻案句式
-- "关键问题："这类提示语冒号
+- Em dash: remove every one
+- Semicolon: split into two sentences
+- Four-item enumeration with commas: summarise, or break one item
+- "First, second, finally" chains
+- The "not A, but B" reframe
+- Signpost colons such as "The key question:"
 
-## 7 交付前自查
+## 7 Pre-publish checklist
 
-1. `articlekit tone` 里 A 级必须为 0
-2. `articlekit lint` 里错误必须为 0
-3. 打开 docx 看一眼图片宽度和表格
-4. 随机挑三个数字，回到原始文件核对
-5. 问自己一句：有没有哪句话是没素材支撑的
+1. `articlekit tone` reports zero A-level hits
+2. `articlekit lint` reports zero errors
+3. Open the docx and eyeball image width and tables
+4. Pick three numbers at random and check them against the source files
+5. Ask yourself: is there any sentence with no evidence behind it
 
-## 8 篇幅
+## 8 Length
 
-宁长不空。参数、数字、失败的尝试正是文章的价值所在。为了"更好读"删掉细节，等于把可信度删掉。
+Better long than empty. Parameters, numbers and failed attempts are exactly what makes the piece valuable. Deleting detail to make it "easier to read" deletes the credibility with it.

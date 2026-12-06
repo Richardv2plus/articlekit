@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "articlekit"
 version = "0.1.0"
-description = "中文技术文章工具链：AI 味检测、Markdown 转 Word、统一图表风格、交付前自查"
+description = "Toolchain for Chinese technical articles: AI-tone report, PIL figures, Word export, pre-publish lint"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [{ name = "articlekit contributors" }]
-keywords = ["chinese", "technical-writing", "docx", "lint", "charts"]
+keywords = ["chinese", "technical-writing", "docx", "lint", "charts", "writing-tools"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "License :: OSI Approved :: MIT License",

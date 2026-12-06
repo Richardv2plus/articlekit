@@ -1,29 +1,29 @@
-# 案例：19 条换脸产物的验收
+# Case study: auditing 19 face-swap clips
 
-这套工具是从这个项目里长出来的。11 月 20 日跑了 19 条换脸视频，两周后全部回炉量了一遍，发现三件事：
+articlekit grew out of this project. On 20 November I rendered 19 face-swap clips; two weeks later I re-measured all of them. Three findings:
 
-1. 当时的源人像没有记录，导致整批产物无法验收
-2. 用产物自举出"批次主脸"之后，13 条其实过了 0.75
-3. 有 3 条连 0.3 都不到，另有一条检出率只有 7.7%
+1. The source portrait was never recorded, so the whole batch was un-auditable
+2. Bootstrapping a "batch consensus face" from the clips themselves showed 13 of them actually pass 0.75
+3. Three clips score below 0.3, and one has a face detection rate of only 7.7%
 
-## 只跑图（不需要素材）
+## Figures only (no media needed)
 
 ```bash
 python examples/faceswap_audit/figures_swap.py
 ```
 
-输出 6 张图到 `examples/faceswap_audit/out/`，只用 `data/` 下的 JSON：
+Writes 6 figures to `examples/faceswap_audit/out/`, reading only the JSON in `data/`:
 
-| 图 | 数据来源 |
+| Figure | Source |
 |---|---|
-| swap_bars.jpg | swap_consensus.json，19 条余弦 + 检出率双柱 |
-| swap_quadrant.jpg | 同上，覆盖率×相似度四象限 |
-| swap_pxcos.jpg | 同上，脸宽 vs 余弦散点 |
-| swap_timeline.jpg | 同上，S12 逐帧余弦 |
-| swap_curve.jpg | swap_numbers.json，七档人脸尺寸衰减 |
-| swap_jitter.jpg | swap_all.json，检测框抖动 |
+| swap_bars.jpg | swap_consensus.json, 19 clips: cosine plus detection rate |
+| swap_quadrant.jpg | same, coverage against similarity |
+| swap_pxcos.jpg | same, face width against cosine |
+| swap_timeline.jpg | same, S12 per-frame cosine |
+| swap_curve.jpg | swap_numbers.json, seven face sizes |
+| swap_jitter.jpg | swap_all.json, box centre jitter |
 
-## 重跑量测（需要素材）
+## Re-measuring (needs the media)
 
 ```bash
 pip install opencv-python insightface onnxruntime
@@ -32,53 +32,53 @@ python examples/faceswap_audit/measure_swap.py \
     --source /path/to/young_a.png --out examples/faceswap_audit/data
 ```
 
-`measure_swap.py` 做两件事：逐帧量脸宽、余弦、检测框中心；然后用全部产物的特征均值聚出主脸，再逐条打分。
+`measure_swap.py` measures face width, cosine and box centre per frame, then builds the consensus face from the mean embedding of every clip and scores each clip against it.
 
-数据落在 `swap_all.json`（逐帧）和 `swap_consensus.json`（聚合 + 主脸向量）。
+Output: `swap_all.json` (per frame) and `swap_consensus.json` (aggregates plus the consensus vector).
 
-## 数据里能读出来的结论
+## What the data says
 
-### 一、源图没记录，整批数字作废
+### 1 No recorded source, so no audit
 
-主脸与后来常用的 `young_a.png` 余弦只有 **0.280**。这说明当时用的不是这张脸。
+The consensus face scores only **0.280** against `young_a.png`, the portrait used later. The batch was swapped with a different face.
 
-同一批产物，跟 young_a 比是 0.29，跟自己聚出来的主脸比是 0.90。**参照物是谁，决定了结论是"全废"还是"十三过"。**
+The same batch scores 0.29 against young_a and 0.90 against its own consensus face. **The reference decides whether the verdict is "all garbage" or "thirteen pass".**
 
-### 二、逐条分数分三档
+### 2 Three bands
 
-| 档位 | 条数 | 代表 |
+| Band | Clips | Examples |
 |---|---|---|
-| ≥0.75 可用 | 13 | S13 0.904、S12 0.901、S01 0.885 |
-| 0.6~0.75 边缘 | 1 | S08 0.647 |
-| <0.6 不能上片 | 5 | S06 0.538、S07 0.477、S05 0.284、S03 0.143、S04 0.142 |
+| ≥0.75 usable | 13 | S13 0.904, S12 0.901, S01 0.885 |
+| 0.6 to 0.75 borderline | 1 | S08 0.647 |
+| <0.6 unusable | 5 | S06 0.538, S07 0.477, S05 0.284, S03 0.143, S04 0.142 |
 
-### 三、覆盖率与相似度是两件事
+### 3 Coverage and similarity are different things
 
-S01 检出率 30%，余弦 0.885。只换了 3 帧，3 帧全过线。
+S01: detection rate 30%, cosine 0.885. Only 3 frames were swapped, all 3 pass.
 
-S04 检出率 92%，余弦 0.142。每帧都换了，换出来的不是那张脸。
+S04: detection rate 92%, cosine 0.142. Every frame was swapped, none of them is the right face.
 
-这两类失败要用完全不同的修法，一个分数分不开。
+These two failures need completely different fixes; one score cannot separate them.
 
-### 四、脸宽相关 0.56，不是决定因素
+### 4 Face width correlates 0.56, it is not the deciding factor
 
-- 30px 以下三条：0.143 / 0.142 / 0.284，全灭
-- 35px 以上 15 条：中位 0.875，但 S07（56px）只有 0.477，因为它的检出率只有 69%
-- 反例：18px 的 S08 有 0.647
+- Three clips under 30px: 0.143 / 0.142 / 0.284, all fail
+- Fifteen clips at 35px or more: median 0.875, but S07 (56px) scores 0.477 because its detection rate is 69%
+- Counter-example: S08 at 18px still scores 0.647
 
-真正决定分数的是"脸够大"和"检出率够高"两个条件同时成立。
+What actually decides the score is face size **and** detection rate being sufficient at the same time.
 
-### 五、抖动
+### 5 Jitter
 
-S12 的检测框中心抖动中位 3.1px，第 8 个采样间隔跳了 88.9px。画面只有 384px 宽，88.9px 等于脸横跨四分之一个画面。
+S12's box centre jitters by a median of 3.1px and jumps 88.9px at the 8th sample. The frame is only 384px wide, so 88.9px is a quarter of the picture.
 
-### 六、0.8 达不到
+### 6 0.8 is unreachable
 
-受控实验：源脸固定，目标脸从 68px 缩到 22px，余弦从 0.777 掉到 0.573，七档全部在 0.8 以下。
+Controlled run: source fixed, target face scaled from 68px down to 22px, cosine falls from 0.777 to 0.573, and all seven settings sit below 0.8.
 
-inswapper 内部工作在 128px，放大贴回只能绕过一半。
+inswapper works internally at 128px; upscaling before the swap only buys back half of the loss.
 
-## 字段说明
+## Field reference
 
 `swap_all.json`
 

@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""量测换脸产物：脸宽、与参考脸的余弦、检出率、检测框抖动，并自举"批次主脸"。
+"""Measure face-swap output: face width, cosine to a reference, detection rate,
+box jitter, plus a bootstrapped "batch consensus face".
 
-依赖（不装也能看示例图，只是不能重跑量测）：
+Dependencies (the example figures run without them; re-measuring does not):
     pip install opencv-python insightface onnxruntime
-另外需要 ffmpeg 在 PATH 里。
+ffmpeg must be on PATH.
 
-用法：
+Usage:
     python measure_swap.py --swap-dir /path/to/swapped --orig-dir /path/to/original \
         --source /path/to/young_a.png --out data/
 
-输出：
-    <out>/swap_all.json        每个采样帧的原始量测
-    <out>/swap_consensus.json  逐条聚合 + 批次主脸向量
+Output:
+    <out>/swap_all.json        raw measurements per sampled frame
+    <out>/swap_consensus.json  per-clip aggregates plus the consensus vector
 
-为什么要自举主脸：换脸产物常常没记录源图。用全部产物的特征均值当主脸，
-能同时发现"用了多张源"和"某几条根本没换"。
+Why bootstrap the face: swap batches often have no recorded source portrait.
+Using the mean embedding of every clip as the reference exposes both "several
+sources were used" and "some clips were never swapped at all".
 """
 from __future__ import annotations
 
@@ -94,14 +96,14 @@ def measure(app, swap_dir, orig_dir, source_emb, step, max_clips=None):
         det = [r for r in rows if "swap_px" in r]
         data["clips"][clip] = {"duration": round(t_end, 2), "rows": rows,
                                "det_rate": round(100.0 * len(det) / max(1, len(rows)), 1)}
-        print("%-10s %.2fs 采样%3d 检出%3d  脸宽中位 %s"
+        print("%-10s %.2fs samples %3d detected %3d  median face width %s"
               % (clip, t_end, len(rows), len(det),
                  int(np.median([r["swap_px"] for r in det])) if det else "-"), flush=True)
     return data
 
 
 def consensus(app, swap_dir, all_data):
-    """每条取三帧，聚出主脸，再逐条打分。"""
+    """Take three frames per clip, build the consensus face, score every clip."""
     embs, per_clip = [], {}
     for clip, info in all_data["clips"].items():
         rows = [r for r in info["rows"] if "swap_px" in r]
@@ -138,12 +140,12 @@ def consensus(app, swap_dir, all_data):
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="换脸产物量测")
-    ap.add_argument("--swap-dir", required=True, help="换脸后的 mp4 目录")
-    ap.add_argument("--orig-dir", help="换脸前的 mp4 目录，用来比帧差")
-    ap.add_argument("--source", help="源人像，给了就额外算与它的余弦")
-    ap.add_argument("--out", default="data", help="输出目录")
-    ap.add_argument("--step", type=float, default=0.25, help="采样间隔秒")
+    ap = argparse.ArgumentParser(description="measure face-swap output")
+    ap.add_argument("--swap-dir", required=True, help="directory of swapped mp4 files")
+    ap.add_argument("--orig-dir", help="directory of original mp4 files, for frame comparison")
+    ap.add_argument("--source", help="source portrait; adds a cosine column against it")
+    ap.add_argument("--out", default="data", help="output directory")
+    ap.add_argument("--step", type=float, default=0.25, help="sampling interval in seconds")
     ap.add_argument("--max-clips", type=int, default=None)
     args = ap.parse_args(argv)
 
@@ -153,12 +155,12 @@ def main(argv=None) -> int:
     if args.source:
         src = cv2.imread(args.source)
         if src is None:
-            raise SystemExit("读不到源图：" + args.source)
+            raise SystemExit("cannot read source image: " + args.source)
         f = biggest_face(app, src)
         if f is None:
-            raise SystemExit("源图里没有脸")
+            raise SystemExit("no face found in the source image")
         source_emb = f.normed_embedding
-        print("源图人脸 %d px" % (f.bbox[2] - f.bbox[0]))
+        print("source face %d px" % (f.bbox[2] - f.bbox[0]))
 
     data = measure(app, args.swap_dir, args.orig_dir or args.swap_dir, source_emb,
                    args.step, args.max_clips)
@@ -170,7 +172,7 @@ def main(argv=None) -> int:
         with open(os.path.join(args.out, "swap_consensus.json"), "w", encoding="utf-8") as fh:
             json.dump(cons, fh, ensure_ascii=False, indent=1)
         ok = sum(1 for v in cons["clips"].values() if v["cos_cons_med"] >= 0.75)
-        print("主脸用 %d 个向量聚出；%d/%d 条过 0.75"
+        print("consensus built from %d vectors; %d/%d clips pass 0.75"
               % (cons["vectors"], ok, len(cons["clips"])))
     return 0
 

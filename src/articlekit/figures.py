@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
-"""图表：PIL 手绘坐标轴，输出 2 倍图，中文字体自动挑选。
+"""Figures: hand-drawn axes on PIL, 2x output, CJK font picked automatically.
 
-为什么不用 matplotlib：中文字体、负号、导出尺寸三件事每次都要重配，
-而文章里的图只有折线、柱、散点、阈值线这几种。这里直接算像素。
+Why not matplotlib: CJK fonts, minus signs and export sizes all need
+re-configuring every time, while article figures are only lines, bars,
+dots and threshold lines. Here the pixel coordinates are computed directly.
 
     from articlekit.figures import Canvas
-    c = Canvas(1800, 1000, "标题", "副标题")
-    ax = c.axes((20, 75), (0.4, 0.9), xlabel="人脸宽度 px", ylabel="余弦")
-    ax.hline(0.8, label="合格线 0.8")
+    c = Canvas(1800, 1000, "title states the conclusion", "subtitle explains axes")
+    ax = c.axes((20, 75), (0.4, 0.9), xlabel="face width px", ylabel="cosine")
+    ax.hline(0.8, label="pass line 0.8")
     ax.line([(22, 0.573), (68, 0.777)], label_points=True)
     c.save("out.png")
 """
@@ -52,7 +53,7 @@ def font(size: int, bold: bool = False):
 @dataclass
 class Axes:
     canvas: "Canvas"
-    box: tuple[int, int, int, int]      # x0, y0, x1, y1 (像素，y0 在下)
+    box: tuple[int, int, int, int]      # x0, y0, x1, y1 in pixels, y0 at the bottom
     xlim: tuple[float, float]
     ylim: tuple[float, float]
 
@@ -66,7 +67,7 @@ class Axes:
         lo, hi = self.ylim
         return y0 - (y0 - y1) * (y - lo) / (hi - lo)
 
-    # --- 轴 ---
+    # --- axes ---
     def ticks(self, xticks=None, yticks=None, xfmt="%.2g", yfmt="%.2f", size=22):
         d = self.canvas.draw
         x0, y0, x1, _ = self.box
@@ -91,7 +92,7 @@ class Axes:
             Y = self._py(v)
             d.line([(x0, Y), (x1, Y)], fill=GRID, width=2)
 
-    # --- 数据 ---
+    # --- data ---
     def line(self, points, color=BLUE, width=5, markers=True, label_points=False,
              labels=None, size=24):
         d = self.canvas.draw
@@ -110,7 +111,7 @@ class Axes:
 
     def scatter(self, points, color=BLUE, radius=9, size=19, dx=13, dy=-11,
                 names=None, colors=None, flip_after=None):
-        """flip_after：x 超过这个值就把标签挪到点的左侧，避免挤出画布。"""
+        """flip_after: past this x, draw the label to the left so it stays on canvas."""
         d = self.canvas.draw
         for i, (x, y) in enumerate(points):
             X, Y = self._px(x), self._py(y)
@@ -176,9 +177,20 @@ class Canvas:
         self.width, self.height = width, height
         self.font = font
         if title:
-            self.draw.text((110, 40), title, font=font(42, True), fill=INK)
+            self._fit_text(title, 110, 40, 42, True)
         if subtitle:
-            self.draw.text((110, 100), subtitle, font=font(25), fill=GREY)
+            self._fit_text(subtitle, 110, 100, 25, False, color=GREY)
+
+    def _fit_text(self, s: str, x: int, y: int, size: int, bold: bool,
+                  color=INK, min_size: int = 15) -> None:
+        """Draw text, shrinking the font until it fits the canvas width."""
+        limit = self.width - x - 40
+        while size > min_size:
+            f = font(size, bold)
+            if self.draw.textlength(s, font=f) <= limit:
+                break
+            size -= 2
+        self.draw.text((x, y), s, font=font(size, bold), fill=color)
 
     def axes(self, xlim, ylim, box=None, xlabel=None, ylabel=None) -> Axes:
         if box is None:
@@ -193,7 +205,7 @@ class Canvas:
         return Axes(self, (x0, y0, x1, y1), xlim, ylim)
 
     def note(self, s: str, color=GREY, size=24):
-        self.draw.text((116, self.height - 88), s, font=font(size), fill=color)
+        self._fit_text(s, 116, self.height - 88, size, False, color=color, min_size=16)
 
     def save(self, path: str, quality: int = 94) -> str:
         os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)

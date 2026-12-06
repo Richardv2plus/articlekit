@@ -28,13 +28,13 @@ class TestCheck(unittest.TestCase):
     def test_dash_and_semicolon_are_errors(self):
         p = write(self.tmp, "b.md", "# 标题\n\n他说——然后；走。\n")
         msgs = " ".join(x.message for x in lint(p) if x.level == "error")
-        self.assertIn("破折号", msgs)
-        self.assertIn("分号", msgs)
+        self.assertIn("em dash", msgs)
+        self.assertIn("semicolon", msgs)
 
     def test_missing_image_is_error(self):
         p = write(self.tmp, "c.md", "# 标题\n\n![图注](img/none.png)\n")
         probs = lint(p)
-        self.assertTrue(any(x.level == "error" and "不存在" in x.message for x in probs))
+        self.assertTrue(any(x.level == "error" and "does not exist" in x.message for x in probs))
 
     def test_image_without_alt_warns(self):
         img = os.path.join(self.tmp, "img")
@@ -44,7 +44,7 @@ class TestCheck(unittest.TestCase):
         Image.new("RGB", (40, 30), (200, 200, 200)).save(os.path.join(img, "a.png"))
         p = write(self.tmp, "d.md", "# 标题\n\n![](img/a.png)\n")
         probs = lint(p)
-        self.assertTrue(any("没有 alt" in x.message for x in probs))
+        self.assertTrue(any("no alt text" in x.message for x in probs))
 
     def test_figure_numbering_gap(self):
         img = os.path.join(self.tmp, "img")
@@ -55,12 +55,12 @@ class TestCheck(unittest.TestCase):
         p = write(self.tmp, "e.md",
                   "# 标题\n\n![图 1：甲](img/a.png)\n\n*图 3：丙*\n")
         probs = lint(p)
-        self.assertTrue(any("不连续" in x.message for x in probs))
+        self.assertTrue(any("not consecutive" in x.message for x in probs))
 
     def test_table_column_mismatch(self):
         p = write(self.tmp, "f.md", "# 标题\n\n| a | b |\n|---|---|\n| 1 | 2 | 3 |\n")
         probs = lint(p)
-        self.assertTrue(any("列数" in x.message for x in probs))
+        self.assertTrue(any("cells" in x.message for x in probs))
 
     def test_evidence_rounding_flagged(self):
         text = "# 标题\n\n余弦 0.777，脸 68 px。\n"
@@ -69,7 +69,7 @@ class TestCheck(unittest.TestCase):
         self.assertFalse(any("68" in x.message for x in probs))
 
     def test_render_empty(self):
-        self.assertIn("自查通过", render([]))
+        self.assertIn("clean", render([]))
 
 
 if __name__ == "__main__":

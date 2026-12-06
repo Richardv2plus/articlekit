@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Markdown → Word（.docx）。依赖 python-docx，其余零依赖。
+"""Markdown to Word (.docx). Needs python-docx, nothing else.
 
-排版口径：
-    正文 微软雅黑 11pt，1.5 倍行距，段后 6pt
-    H1 18pt / H2 15pt / H3 13pt，加粗，段前段后各留空
-    代码 Consolas 9pt，浅灰底，单倍行距
-    图注 9pt，灰色 777，居中
-    表格 Table Grid，表头加粗加浅灰底
-    A4，上下 22mm，左右 20mm，页脚居中页码
+Layout contract:
+    body  Microsoft YaHei 11pt, 1.5 line spacing, 6pt after
+    H1 18pt / H2 15pt / H3 13pt, bold, space before and after
+    code  Consolas 9pt, light grey background, single spacing
+    caption  9pt grey 777, centred
+    table  Table Grid, bold header on light grey
+    A4, 22mm top/bottom, 20mm left/right, centred page numbers
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def _require_docx():
         import docx  # noqa: F401
     except ImportError as exc:  # pragma: no cover
         raise SystemExit(
-            "需要 python-docx：pip install articlekit[docx]"
+            "needs python-docx: pip install articlekit[docx]"
         ) from exc
     return docx
 
@@ -151,7 +151,7 @@ def build(doc_path: str, blocks: list[Block], image_width_mm: float = 160.0,
             if os.path.exists(b.path):
                 par.add_run().add_picture(b.path, width=Mm(image_width_mm))
             else:
-                run = par.add_run("[缺图] %s" % b.path)
+                run = par.add_run("[missing image] %s" % b.path)
                 run.font.color.rgb = RGBColor(0xC0, 0x00, 0x00)
             if b.alt:
                 cap = doc.add_paragraph()
@@ -176,7 +176,7 @@ def build(doc_path: str, blocks: list[Block], image_width_mm: float = 160.0,
             for item in b.items:
                 try:
                     par = doc.add_paragraph(style=style)
-                except KeyError:  # 模板里没有这个样式时退化为手动编号
+                except KeyError:  # style missing in the template, fall back to a manual marker
                     par = doc.add_paragraph()
                     item = ("• " if b.type == "bullet_list" else "1. ") + item
                 par.paragraph_format.line_spacing = 1.4

@@ -1,36 +1,36 @@
-# 标题写清对象、版本、数字反差
+# Title: state the object, the version, and the number contrast
 
-第一段直接给结论和数字，不要背景铺垫。
+Open with the conclusion and the numbers. No background preamble.
 
-## 一、做了什么
+## 1 What I did
 
-把过程按时间或按实验编号写下来。参数、路径、报错原文照抄。
+Write the process as a timeline or as a numbered set of runs. Copy parameters, paths and error text verbatim.
 
-| 项目 | 值 |
+| Item | Value |
 |---|---|
-| 硬件 | 写具体型号 |
-| 版本 | 写 commit 或版本号 |
+| Hardware | exact model |
+| Version | commit or version string |
 
-## 二、跑出来的数
+## 2 What came out
 
-![图注写清这张图说明什么](img/example.png)
+![The alt text says what this figure proves](img/example.png)
 
-*图 1：图注可以写成整行斜体。*
+*Figure 1: a whole line in italics also works as a caption.*
 
-## 三、失败的尝试
+## 3 What failed
 
-失败的实验照样写进去，读者信的是"这个人真的做过"。
+Failed runs go in too. Readers believe "this person actually did it", not "this person never made a mistake".
 
 ```
-# 可复跑的命令
+# a command the reader can re-run
 python run.py --seed 42
 ```
 
-## 四、还没解决
+## 4 What is still unsolved
 
-留一节写自己没搞定的部分。
+Keep a section for the part you could not finish.
 
-## 交付前
+## Before publishing
 
 ```bash
 articlekit tone article.md

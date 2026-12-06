@@ -1,87 +1,87 @@
 ---
 name: articlekit
-description: 把工作过程写成可发表中文技术文章：检测 AI 味、出图、导 Word、交付自查。
+description: Turn real work into a publishable Chinese technical article: tone check, figures, Word export, pre-publish lint.
 ---
 
 # articlekit
 
-写中文技术文章的四步流程，每一步都有可跑的检查。
+A four-step pipeline for writing a Chinese technical article, with a runnable check at every step.
 
-## 何时用
+## When to use
 
-- 用户要把一段真实工作（实验、排错、调参、回测）写成文章
-- 文章写完要发公众号、GitHub 或知乎，需要 Word 稿
-- 文章"没人看"或"读起来像 AI 写的"，要定位原因
+- The user wants to turn real work (experiment, debugging, tuning, backtest) into an article
+- The draft is going to a blog, GitHub or a WeChat account and needs a Word copy
+- The article "nobody reads" or "reads like AI wrote it" and you need to find out why
 
-## 工作流
+## Workflow
 
-### 一、先取素材
+### 1 Gather the material
 
-不读过程记录不动笔。需要拿到：
+Do not write before reading the record. You need:
 
-- 参数表、日志、报错原文
-- 能量出来的数字（自己跑一遍，不要抄记录）
-- 失败尝试和失败原因
+- Parameter tables, logs, verbatim error text
+- Numbers you measured yourself, not copied from the notes
+- The attempts that failed and why
 
-素材落成两个文件：`numbers.json`（证据）和 `img/`（图）。
+Material lands in two files: `numbers.json` (evidence) and `img/` (figures).
 
-### 二、写正文
+### 2 Write the body
 
-按 `references/writing-rules.md` 走。核心四条：
+Follow `references/writing-rules.md`. The four that matter:
 
-1. 数字照抄，路径和报错原文照抄
-2. 失败的实验照样写，写清现象、参数、归因
-3. 段落以事实、动作或数字开头
-4. 结构服从内容，不套"背景-问题-方案-总结"
+1. Numbers, paths and error text are copied verbatim
+2. Failed experiments stay in, with symptom, parameters and cause
+3. Paragraphs open with a fact, an action or a number
+4. Structure follows the content, not "background, problem, solution, summary"
 
-### 三、出图
+### 3 Draw the figures
 
-用 `articlekit.figures`，按 `references/figure-rules.md`：
+Use `articlekit.figures`, following `references/figure-rules.md`:
 
 ```python
 from articlekit.figures import Canvas, RED, BLUE
-c = Canvas(1800, 1000, "标题写结论", "副标题写坐标含义")
-ax = c.axes((0, 100), (0.4, 0.9), xlabel="横轴")
-ax.hline(0.8, color=RED, label="合格线")
+c = Canvas(1800, 1000, "title states the conclusion", "subtitle explains the axes")
+ax = c.axes((0, 100), (0.4, 0.9), xlabel="x axis")
+ax.hline(0.8, color=RED, label="pass line")
 ax.line([(0, 0.45), (100, 0.79)], color=BLUE, label_points=True)
-c.note("一句话说清这张图证明了什么")
+c.note("one line saying what this figure proves")
 c.save("img/a.jpg")
 ```
 
-检测框必须来自检测器，不要手画。阈值线必须画。
+Boxes must come from a detector, never from eyeballing. Threshold lines are mandatory.
 
-### 四、交付前
+### 4 Before publishing
 
 ```bash
-articlekit tone article.md                     # A 级必须为 0
-articlekit lint article.md --evidence numbers.json   # 错误必须为 0
+articlekit tone article.md                            # must report zero A-level hits
+articlekit lint article.md --evidence numbers.json    # must report zero errors
 articlekit docx article.md article.docx
 ```
 
-三条都过了再发。`tone` 报 A 级命中就先改那几处，B 级看密度是否超过参考值。
+Ship only when all three pass. If `tone` reports A-level hits, fix those first; for B-level, compare the density against the baseline.
 
-## 判断标准
+## Pass criteria
 
-- `tone` 的 A 级：0 处
-- 破折号：0
-- 分号：0
-- 顿号密度：≤ 1.78/千字
-- `lint` 的 error：0
-- 每张图：有图注、编号连续、不超出正文宽
+- `tone` A-level: 0
+- em dash: 0
+- semicolon: 0
+- enumeration-comma density: ≤ 1.78 per 1000 hanzi
+- `lint` errors: 0
+- every figure: has a caption, numbered consecutively, fits the text width
 
-## 常见坑
+## Common traps
 
-| 坑 | 后果 | 处理 |
+| Trap | Consequence | Fix |
 |---|---|---|
-| 图片路径相对 md 写错 | Word 里一堆 `[缺图]` | 先跑 `lint` |
-| 竖图按 160mm 插 | 超过一页高 | 裁成横图或缩到 100mm |
-| 数字四舍五入 | 读者复现不出来 | `--evidence` 卡住 |
-| 中文字体没设 eastAsia | Word 打开变宋体 | 用 `docxbuild`，别自己拼 |
-| 图是手画框 | 框偏了，数字全被怀疑 | 用检测器 bbox |
+| Image path written relative to the wrong directory | A pile of `[missing image]` in Word | run `lint` first |
+| Portrait figure inserted at 160mm | Taller than one page | crop to landscape or shrink to 100mm |
+| Rounded numbers | Reader cannot reproduce | `--evidence` catches it |
+| CJK font set on `name` only | Word falls back to SimSun | use `docxbuild`, do not hand-roll |
+| Hand-drawn boxes | One bad box discredits every number | use detector bboxes |
 
-## 参考
+## References
 
-- `references/writing-rules.md` 写作纪律
-- `references/figure-rules.md` 图表规范
-- `references/docx-rules.md` Word 排版口径
-- `examples/faceswap_audit/` 完整案例：19 条产物、10 张图、可复跑
+- `references/writing-rules.md` writing discipline
+- `references/figure-rules.md` figure standards
+- `references/docx-rules.md` Word layout contract
+- `examples/faceswap_audit/` full case: 19 clips, 10 figures, reproducible

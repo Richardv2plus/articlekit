@@ -29,32 +29,32 @@ class TestAitone(unittest.TestCase):
     def test_clean_text_has_no_a_level(self):
         rep = analyze(CLEAN)
         self.assertEqual(rep.by_level("A"), [])
-        self.assertEqual(rep.verdict, "干净")
+        self.assertEqual(rep.verdict, "clean")
 
     def test_detects_a_level_patterns(self):
         rep = analyze(AIISH)
         names = {i.name for i in rep.by_level("A")}
-        self.assertIn("空转开场", names)
-        self.assertIn("翻案腔", names)
-        self.assertIn("提示语冒号", names)
+        self.assertIn("empty opener", names)
+        self.assertIn("reframe clause", names)
+        self.assertIn("signpost colon", names)
 
     def test_density_per_k(self):
         text = "、".join(["甲"] * 50)
         rep = analyze(text)
-        item = [i for i in rep.items if i.name == "顿号"][0]
+        item = [i for i in rep.items if i.name == "enumeration comma"][0]
         self.assertEqual(item.count, 49)
         self.assertAlmostEqual(item.per_k, 49 * 1000 / 50, places=2)
 
     def test_dash_and_semicolon_counts(self):
         rep = analyze("他说——不。然后；又走。")
         names = {i.name: i.count for i in rep.items}
-        self.assertEqual(names["破折号"], 1)
-        self.assertEqual(names["分号"], 1)
+        self.assertEqual(names["em dash"], 1)
+        self.assertEqual(names["semicolon"], 1)
 
     def test_render_contains_verdict(self):
         out = render(analyze(AIISH))
-        self.assertIn("判定", out)
-        self.assertIn("机械改", out)
+        self.assertIn("verdict", out)
+        self.assertIn("mechanical", out)
 
 
 if __name__ == "__main__":

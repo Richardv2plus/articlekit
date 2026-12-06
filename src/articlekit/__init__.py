@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""articlekit：中文技术文章工具链。"""
+"""articlekit: a toolchain for Chinese technical articles."""
 __version__ = "0.1.0"
 
 from .aitone import Report, analyze, render  # noqa: F401
